@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import ImageInput from "./components/ImageInput"
+import StoryThumbnail from "./components/StoryThumbnail"
 
-const removeTime = 5
+export const removeTime = 15
 
-type StoryImage = {
+export type StoryImage = {
   imageBase64: string, 
   date: string,
   timeLeft: number,
@@ -29,8 +30,16 @@ const App = () => {
 
       images.forEach((image) => {
         const timeSpent = currentDateTime.getTime() - (new Date(image.date)).getTime()
+        
         if(timeSpent > removeTime * 1000){
           setImages(prev => prev.filter((prevImg) => prevImg !== image))
+        }else{
+          setImages(prev => prev.map((curr) => {
+            if(curr == image){
+              return { ...image, timeLeft: removeTime - Math.floor(timeSpent/1000) }
+            }
+            return curr
+          }))
         }
       })
     }, 500)
@@ -44,7 +53,7 @@ const App = () => {
       <ImageInput uploadNewImage={uploadNewImage}/>
 
       <div className="imageWrapper">
-        {images.map(image => <img src={image.imageBase64} />)}
+        {images.map(image => <StoryThumbnail storyImage={image} />)}
       </div>
     </div>
   )
