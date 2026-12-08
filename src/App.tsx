@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import ImageInput from "./components/ImageInput"
 
 type StoryImage = {
@@ -7,7 +7,6 @@ type StoryImage = {
 }
 
 const App = () => {
-
   const [images, setImages] = useState<StoryImage[]>([])
 
   const uploadNewImage = (image: string) => {
@@ -19,6 +18,19 @@ const App = () => {
 
     setImages(prev => [...prev, newImage])
   }
+
+  useEffect(()=>{
+    setInterval(()=>{
+      const currentDateTime = new Date()
+
+      images.forEach((image) => {
+        const timeSpent = currentDateTime.getTime() - (new Date(image.date)).getTime()
+        if(timeSpent > 3 * 1000){
+          setImages(prev => prev.filter((prevImg) => prevImg !== image))
+        }
+      })
+    }, 500)
+  },[images])
 
   return (
     <div>
